@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-orient="landscape">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>NEON HIGHWAY ─ サイバーハンター</title>
 <style>
 *{box-sizing:border-box}
@@ -74,6 +75,31 @@ canvas#c{display:block;width:100vw;height:100vh;cursor:crosshair}
 .keys{display:grid;grid-template-columns:auto auto;gap:6px 18px;font-size:14px;text-align:left;background:rgba(0,0,0,.35);border:1px solid rgba(120,200,255,.35);padding:12px 20px;border-radius:8px;align-items:center}
 .tip{font-size:13px;opacity:.9;margin:0;max-width:640px;line-height:1.6;color:#cfe}
 kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:4px;background:#dfe8ff;color:#123;font-weight:800;font-size:12px;text-align:center;margin-right:3px;box-shadow:0 2px 0 #6a7aa8;font-family:inherit}
+/* ---- スマホ用タッチ操作 ---- */
+canvas#c{touch-action:none}
+#tc{position:fixed;inset:0;z-index:10;display:none;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body.touch #tc{display:block}
+body.touch #hint{display:none!important}
+body.touch #mapWrap{transform:scale(.62);transform-origin:top right}
+#tcStick{position:absolute;left:calc(96px + env(safe-area-inset-left));top:calc(100% - 100px - env(safe-area-inset-bottom));width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.5);box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none;opacity:.5;transition:opacity .15s}
+#tcStick.on{opacity:1;transition:none}
+#tcKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.tcb{position:absolute;border-radius:50%;display:grid;place-items:center;text-align:center;font:900 15px/1.05 "Segoe UI",sans-serif;letter-spacing:.04em;color:#fff;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.65);box-shadow:0 0 0 1px rgba(0,0,0,.3),0 3px 8px rgba(0,0,0,.3);text-shadow:1px 1px 0 #000;pointer-events:none}
+.tcb.on{background:rgba(255,255,255,.45);transform:scale(.93)}
+.tcb.sm{font-size:12px}
+#tcLook{position:absolute;right:calc(14px + env(safe-area-inset-right));top:46%;color:#fff;font:700 11px sans-serif;opacity:.55;text-shadow:1px 1px 0 #000;pointer-events:none;letter-spacing:.1em}
+.touchonly{display:none!important}
+body.touch .ov .tip{font-size:12px;line-height:1.5}
+body.touch .touchonly{display:block!important}
+body.touch .pconly{display:none!important}
+body.touch .ov{gap:10px;padding:10px}
+body.touch .ov h1{font-size:min(52px,11vmin)}
+.rot{display:none!important}
+body.touch #lifeBar{transform:scale(.72);transform-origin:top left}
+body.touch #bossBar{transform:scale(.72);transform-origin:top right}
+body.touch #tcLook{top:32%}
+body.touch #tcStick{left:calc(118px + env(safe-area-inset-left))}
+@media (orientation:portrait){body.touch .rot{display:block!important}}
 .hidden{display:none!important}
 </style>
 </head>
@@ -90,11 +116,19 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:4px;backgr
 <div id="sub"></div>
 <div id="warn"><div class="stripe"></div><div class="txt">WARNING!!</div><div class="s2">BOSS APPROACHING</div><div class="stripe"></div></div>
 <div id="flash"></div>
+<div id="tc">
+  <div id="tcStick"><div id="tcKnob"></div></div>
+  <div class="tcb" id="tbJump" data-k="jump" style="right:calc(18px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:94px;height:94px;font-size:18px">JUMP</div>
+  <div class="tcb" id="tbFire" data-k="fire" style="right:calc(128px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));width:94px;height:94px;font-size:18px;border-color:#9ff0ff;background:rgba(60,180,255,.22)">SHOT<br><small style="font-size:9px;opacity:.85">長押しCHARGE</small></div>
+  <div class="tcb" id="tbDash" data-k="dash" style="right:calc(30px + env(safe-area-inset-right));bottom:calc(132px + env(safe-area-inset-bottom));width:72px;height:72px;">DASH</div>
+  <div class="tcb sm" id="tbView" data-k="view" style="right:calc(124px + env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom));width:54px;height:54px;">視点<br>戻す</div>
+  <div id="tcLook">◀ 右側ドラッグで視点 ▶</div>
+</div>
 
 <div id="title" class="ov">
   <h1>NEON <span>HIGHWAY</span></h1>
   <div class="sub">CYBER HUNTER ─ STAGE 1 : 崩壊ハイウェイ ～ メカニカルベース</div>
-  <div class="keys">
+  <div class="keys pconly">
     <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><div>移動（視点の向き基準）</div>
     <div><kbd>マウス</kbd> <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd></div><div>視点操作（キーでも旋回・上下）</div>
     <div><kbd>Space</kbd><kbd>K</kbd></div><div>ジャンプ（長押しで高く）／ 壁に触れて押すと <b>壁蹴り</b></div>
@@ -104,6 +138,8 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:4px;backgr
     <div><kbd>M</kbd></div><div>BGM ON / OFF</div>
   </div>
   <p class="tip">★ヘルメット中の敵は弾を弾く（フルチャージは貫通）／ コンテナを壊すとライフ回復 ／ トゲと奈落は即ミス<br>★空中で壁の方向へ入力すると張り付いてスライド、そこでジャンプで壁蹴り。最奥のボスを撃破せよ！</p>
+<p class="tip touchonly">📱 画面左側をドラッグ：移動 ／ 画面右側をドラッグ：視点（ボタンを押したまま指を滑らせても視点移動）<br>SHOT：押して連射・長押しでチャージ ／ JUMP：ジャンプ・壁蹴り ／ DASH：ダッシュ（ダッシュ中JUMPでダッシュジャンプ）</p>
+  <p class="tip rot">🔄 スマホは横向きがおすすめです</p>
   <button id="btnStart">START</button>
 </div>
 <div id="over" class="ov hidden">
@@ -1236,6 +1272,70 @@ addEventListener('mousemove',e=>{
 const startBtn=()=>{initAudio();newGame();tryLock();};
 $('btnStart').onclick=startBtn;$('btnRetry').onclick=startBtn;$('btnAgain').onclick=startBtn;
 
+// ================= スマホ用タッチ操作 =================
+let touchMode=false;
+const tcEl=$('tc'),stickEl=$('tcStick'),knobEl=$('tcKnob'),tcBtns=[...tcEl.querySelectorAll('.tcb')];
+const STICK_R=52,tcT=new Map();
+function setTouchMode(on){if(touchMode===on)return;touchMode=on;document.body.classList.toggle('touch',on);tcReset();}
+function tcStickSet(nx,ny){const th=0.34;keys.left=nx<-th;keys.right=nx>th;keys.fwd=ny<-th;keys.back=ny>th;}
+function tcBtn(k,on){
+  if(k==='jump'){if(on)jumpBuf=0.13;keys.jump=on;}
+  else if(k==='dash'){if(on)dashBuf=0.12;keys.dash=on;}
+  else if(k==='fire'){if(on)fireTap=true;keys.fire=on;}
+  else if(k==='view'&&on){pitch=0.02;}
+}
+function tcLookBy(dx,dy){if(state!=='play'||LOCKED.has(phase))return;pitch=clamp(pitch-dy*0.005,-1.3,1.3);yaw-=dx*0.0065;}
+function tcStickHome(){stickEl.style.left=stickEl.style.top='';knobEl.style.transform='';stickEl.classList.remove('on');}
+function tcEnd(id){
+  const o=tcT.get(id);if(!o)return;tcT.delete(id);
+  if(o.kind==='stick'){tcStickSet(0,0);tcStickHome();}
+  else if(o.kind==='btn'){o.el.classList.remove('on');tcBtn(o.k,false);}
+}
+function tcReset(){for(const id of [...tcT.keys()])tcEnd(id);tcStickSet(0,0);tcStickHome();}
+function tcBtnAt(x,y){
+  let best=null,bd=1e9;
+  for(const b of tcBtns){const r=b.getBoundingClientRect();if(!r.width)continue;const d=Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2));if(d<=r.width*0.62&&d<bd){bd=d;best=b;}}
+  return best;
+}
+// 左側＝移動スティック（触れた位置に出る）／ボタン／それ以外＝視点ドラッグ。ボタンを押したまま指を滑らせても視点が動く
+tcEl.addEventListener('touchstart',e=>{
+  e.preventDefault();initAudio();
+  for(const t of e.changedTouches){
+    const x=t.clientX,y=t.clientY,b=tcBtnAt(x,y);
+    if(b){tcT.set(t.identifier,{kind:'btn',el:b,k:b.dataset.k,lx:x,ly:y,mv:0});b.classList.add('on');tcBtn(b.dataset.k,true);}
+    else if(x<innerWidth*0.45&&![...tcT.values()].some(o=>o.kind==='stick')){
+      tcT.set(t.identifier,{kind:'stick',ox:x,oy:y});
+      stickEl.style.left=x+'px';stickEl.style.top=y+'px';knobEl.style.transform='';stickEl.classList.add('on');
+    }else tcT.set(t.identifier,{kind:'look',lx:x,ly:y,mv:99});
+  }
+},{passive:false});
+tcEl.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  for(const t of e.changedTouches){
+    const o=tcT.get(t.identifier);if(!o)continue;const x=t.clientX,y=t.clientY;
+    if(o.kind==='stick'){
+      let dx=x-o.ox,dy=y-o.oy;const d=Math.hypot(dx,dy),lim=STICK_R*1.5;
+      if(d>lim){const s=(d-lim)/d;o.ox+=dx*s;o.oy+=dy*s;dx=x-o.ox;dy=y-o.oy;stickEl.style.left=o.ox+'px';stickEl.style.top=o.oy+'px';}
+      const dd=Math.hypot(dx,dy),k=dd>STICK_R?STICK_R/dd:1;
+      knobEl.style.transform=`translate(${dx*k}px,${dy*k}px)`;
+      tcStickSet(dx*k/STICK_R,dy*k/STICK_R);
+    }else{
+      const dx=x-o.lx,dy=y-o.ly;o.lx=x;o.ly=y;o.mv+=Math.abs(dx)+Math.abs(dy);
+      if(o.mv>12)tcLookBy(dx,dy);
+    }
+  }
+},{passive:false});
+const tcUp=e=>{e.preventDefault();for(const t of e.changedTouches)tcEnd(t.identifier);};
+tcEl.addEventListener('touchend',tcUp,{passive:false});tcEl.addEventListener('touchcancel',tcUp,{passive:false});
+addEventListener('touchstart',()=>setTouchMode(true),{capture:true,passive:true});
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')setTouchMode(false);},true);
+// ピンチ拡大・スクロール・引っ張り更新を防ぐ（オーバーレイ内だけ許可）
+document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('.ov')))e.preventDefault();},{passive:false});
+for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+addEventListener('blur',()=>tcReset());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tcReset();});
+setTouchMode(!!(window.matchMedia&&(matchMedia('(pointer: coarse)').matches||(matchMedia('(hover: none)').matches&&navigator.maxTouchPoints>0))));
+
 // ================= レベル管理 =================
 function resetLevel(){
   while(dyn.children.length)dyn.remove(dyn.children[0]);
@@ -1578,6 +1678,24 @@ window.__game={P,B,keys,get state(){return state;},get phase(){return phase;},ge
     catch(e){console.error(e);btn.textContent='ERROR';const p=document.createElement('p');p.className='tip';p.textContent='起動エラー: '+e.message;btn.parentNode.insertBefore(p,btn);}
   }
   next();
+})();
+</script>
+<script>
+// スマホ・タブレットでは最初のタップで自動的に全画面表示にしてURLバーを隠す（全画面が解除されても次のタップで戻す）
+(function(){
+  var d=document,el=d.documentElement;
+  function isTouch(){return !!(window.matchMedia&&(matchMedia('(pointer: coarse)').matches||(matchMedia('(hover: none)').matches&&navigator.maxTouchPoints>0)));}
+  function goFull(){
+    if(!isTouch()||d.fullscreenElement||d.webkitFullscreenElement)return;
+    var rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return;
+    try{
+      var lock=function(){var o=el.getAttribute('data-orient');if(o&&screen.orientation&&screen.orientation.lock)screen.orientation.lock(o).catch(function(){});};
+      var p=rq.call(el,{navigationUI:'hide'});
+      if(p&&p.then)p.then(lock,function(){});else lock();
+    }catch(e){}
+  }
+  addEventListener('touchend',goFull,{capture:true,passive:true});
+  addEventListener('click',goFull,true);
 })();
 </script>
 </body>

@@ -1229,5 +1229,23 @@ window.__HG={get state(){return state;},get player(){return player;},get machine
   next();
 })();
 </script>
+<script>
+// スマホ・タブレットでは最初のタップで自動的に全画面表示にしてURLバーを隠す（全画面が解除されても次のタップで戻す）
+(function(){
+  var d=document,el=d.documentElement;
+  function isTouch(){return !!(window.matchMedia&&(matchMedia('(pointer: coarse)').matches||(matchMedia('(hover: none)').matches&&navigator.maxTouchPoints>0)));}
+  function goFull(){
+    if(!isTouch()||d.fullscreenElement||d.webkitFullscreenElement)return;
+    var rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return;
+    try{
+      var lock=function(){var o=el.getAttribute('data-orient');if(o&&screen.orientation&&screen.orientation.lock)screen.orientation.lock(o).catch(function(){});};
+      var p=rq.call(el,{navigationUI:'hide'});
+      if(p&&p.then)p.then(lock,function(){});else lock();
+    }catch(e){}
+  }
+  addEventListener('touchend',goFull,{capture:true,passive:true});
+  addEventListener('click',goFull,true);
+})();
+</script>
 </body>
 </html>
