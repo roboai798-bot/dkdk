@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- HYPER CYBER SLASH 3D emblem: original artwork made for this project (CC0 / public domain dedication) -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#2a1470"/>
+      <stop offset="1" stop-color="#05020f"/>
+    </radialGradient>
+    <linearGradient id="bc" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#1ad8ff"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="bm" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ff3ec8"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <polygon points="64,4 116,34 116,94 64,124 12,94 12,34" fill="url(#bg)" stroke="#3ef0ff" stroke-width="4"/>
+  <polygon points="64,16 105,40 105,88 64,112 23,88 23,40" fill="none" stroke="#ff3ec8" stroke-width="2" opacity=".7"/>
+  <rect x="47" y="47" width="34" height="34" rx="3" fill="#120a30" stroke="#ffd23a" stroke-width="3" transform="rotate(45 64 64)"/>
+  <!-- cyan blade -->
+  <g transform="rotate(-45 64 64)">
+    <rect x="61" y="14" width="6" height="74" rx="3" fill="url(#bc)"/>
+    <rect x="54" y="88" width="20" height="5" rx="2" fill="#3a3f58" stroke="#1ad8ff" stroke-width="1.5"/>
+    <rect x="60.5" y="93" width="7" height="18" rx="2" fill="#1a1c2a" stroke="#1ad8ff" stroke-width="1.2"/>
+  </g>
+  <!-- magenta blade -->
+  <g transform="rotate(45 64 64)">
+    <rect x="61" y="14" width="6" height="74" rx="3" fill="url(#bm)"/>
+    <rect x="54" y="88" width="20" height="5" rx="2" fill="#3a3f58" stroke="#ff3ec8" stroke-width="1.5"/>
+    <rect x="60.5" y="93" width="7" height="18" rx="2" fill="#1a1c2a" stroke="#ff3ec8" stroke-width="1.2"/>
+  </g>
+  <path d="M30 98 L98 30" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+</svg>
