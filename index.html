@@ -9,35 +9,71 @@
 body{margin:0;min-height:100vh;min-height:100dvh;background:linear-gradient(160deg,#151030,#2a1a4a 60%,#3a1a30);color:#fff;font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));-webkit-tap-highlight-color:transparent}
 h1{margin:0 0 4px;text-align:center;font:900 clamp(26px,6vw,40px) "Segoe UI",sans-serif;letter-spacing:.08em;color:#ffe14a;text-shadow:3px 3px 0 #000}
 p.sub{text-align:center;margin:0 0 20px;opacity:.75;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:960px;margin:0 auto}
-a.card{display:flex;align-items:center;gap:14px;min-height:96px;padding:16px 18px;border-radius:16px;text-decoration:none;color:#fff;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);transition:transform .1s,background .15s,border-color .15s}
-a.card:hover,a.card:focus-visible{background:rgba(255,255,255,.14);border-color:#ffe14a;outline:none}
-a.card:active{transform:scale(.97)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:960px;margin:0 auto;align-items:start}
+.item{border-radius:16px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18);transition:background .15s,border-color .15s}
+.item:hover,.item:focus-within,.item.open{background:rgba(255,255,255,.14);border-color:#ffe14a}
+.card{display:flex;align-items:center;gap:14px;width:100%;min-height:96px;padding:16px 18px;border:none;background:none;border-radius:14px;text-decoration:none;color:#fff;font:inherit;text-align:left;cursor:pointer;transition:transform .1s}
+.card:focus-visible{outline:2px solid #ffe14a;outline-offset:-4px}
+.card:active{transform:scale(.97)}
 .ico{flex:none;width:60px;height:60px;border-radius:14px;display:grid;place-items:center;font-size:32px}
 .t{font:800 19px sans-serif;line-height:1.3}
 .d{font-size:13px;opacity:.8;margin-top:3px}
 .f{font:600 12px monospace;color:#9fd8ff;margin-top:5px}
+.vb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#ffe14a;color:#3a2a00;font:800 11px sans-serif;vertical-align:2px}
+.arrow{margin-left:auto;flex:none;font-size:18px;opacity:.7;transition:transform .2s}
+.item.open .arrow{transform:rotate(180deg)}
+.vers{display:none;flex-direction:column;gap:8px;padding:0 14px 14px}
+.item.open .vers{display:flex}
+.vers a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:12px;text-decoration:none;color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.2);font-weight:700;font-size:15px}
+.vers a:hover,.vers a:focus-visible{background:rgba(255,225,74,.2);border-color:#ffe14a;outline:none}
+.vers a.latest{background:#ffe14a;color:#3a2a00;border-color:#ffe14a}
+.vers a.latest:hover{background:#fff07a}
+.vers small{font:600 11px monospace;opacity:.75}
 </style>
 </head>
 <body>
 <h1>GAME LAUNCHER</h1>
-<p class="sub">遊びたいゲームをタップ／クリック</p>
-<div class="grid">
-  <a class="card" href="bomberman3d.html"><div class="ico" style="background:#c71a2a">💣</div><div><div class="t">BLAST MAZE 3D</div><div class="d">一人称ボム迷路アクション</div><div class="f">bomberman3d.html</div></div></a>
-  <a class="card" href="cyberhunter3d.html"><div class="ico" style="background:#1a5ac7">🏍️</div><div><div class="t">NEON HIGHWAY</div><div class="d">サイバーハンター</div><div class="f">cyberhunter3d.html</div></div></a>
-  <a class="card" href="ironape3d.html"><div class="ico" style="background:#2a8a3a">🦍</div><div><div class="t">IRON APE</div><div class="d">ジャングル鉄骨クライム</div><div class="f">ironape3d.html</div></div></a>
-  <a class="card" href="okuscroll3d.html"><div class="ico" style="background:#c78a1a">🏃</div><div><div class="t">おくスクロール3D</div><div class="d">奥スクロールアクション</div><div class="f">okuscroll3d.html</div></div></a>
-  <a class="card" href="pacman3d.html"><div class="ico" style="background:#2a3dc7">👻</div><div><div class="t">NEON MUNCH 3D</div><div class="d">一人称ネオン迷路イート</div><div class="f">pacman3d.html</div></div></a>
-  <a class="card" href="gradius3d.html"><div class="ico" style="background:#0e7a9a">🚀</div><div><div class="t">STELLAR LANCE 3D</div><div class="d">一人称コックピット宇宙シューティング</div><div class="f">gradius3d.html</div></div></a>
-  <a class="card" href="fzero3d.html"><div class="ico" style="background:#2a6bff">🏎️</div><div><div class="t">HYPER GRAV 3D</div><div class="d">一人称コックピット反重力レース</div><div class="f">fzero3d.html</div></div></a>
-  <a class="card" href="arkanoid3d.html"><div class="ico" style="background:#7a2ac7">🧱</div><div><div class="t">PRISM BREAKER 3D</div><div class="d">一人称3D立体ブロック崩し</div><div class="f">arkanoid3d.html</div></div></a>
-  <a class="card" href="airhockey3d.html"><div class="ico" style="background:#c72a8a">🏒</div><div><div class="t">HYPER PUCK 3D</div><div class="d">一人称ネオン・ハイパーエアホッケー</div><div class="f">airhockey3d.html</div></div></a>
-  <a class="card" href="pinball3d.html"><div class="ico" style="background:#1a9a8a">🕹️</div><div><div class="t">HYPER CYBER PINBALL</div><div class="d">一人称3D ハイパー・サイバーピンボール</div><div class="f">pinball3d.html</div></div></a>
-  <a class="card" href="dodgeball3d.html"><div class="ico" style="background:#d9480f">🤾</div><div><div class="t">HYPER CYBER DODGE</div><div class="d">一人称3D ハイパー・サイバードッジボール</div><div class="f">dodgeball3d.html</div></div></a>
-  <a class="card" href="gunshooter3d.html"><div class="ico" style="background:#8a1a2a">🔫</div><div><div class="t">HYPER COVER STRIKE</div><div class="d">一人称3D アーケード・カバーガンシューティング</div><div class="f">gunshooter3d.html</div></div></a>
-  <a class="card" href="supertennis3d.html"><div class="ico" style="background:#6a9a0a">🎾</div><div><div class="t">HYPER CYBER SUPER TENNIS</div><div class="d">一人称3D ハイパー・サイバースーパーテニス</div><div class="f">supertennis3d.html</div></div></a>
-  <a class="card" href="streetfighter3d.html"><div class="ico" style="background:#d4a20a">🥊</div><div><div class="t">HYPER STREET BRAWL</div><div class="d">一人称3D ハイパー・ストリート格闘アクション</div><div class="f">streetfighter3d.html</div></div></a>
-  <a class="card" href="sonicadventure3d.html"><div class="ico" style="background:#1a6aff">💨</div><div><div class="t">HYPER VELOCITY RUSH</div><div class="d">一人称3D ハイパー・スピードアドベンチャーレース</div><div class="f">sonicadventure3d.html</div></div></a>
-</div>
+<p class="sub">遊びたいゲームをタップ／クリック（<span class="vb">v</span> 付きは過去バージョンも選べます）</p>
+<div class="grid" id="grid"></div>
+<script>
+// ゲーム一覧。過去バージョン（<名前>_vN.html）を残したら versions に番号を追記するだけでOK
+const GAMES=[
+  {file:'bomberman3d.html',icon:'💣',color:'#c71a2a',title:'BLAST MAZE 3D',desc:'一人称ボム迷路アクション',versions:[]},
+  {file:'cyberhunter3d.html',icon:'🏍️',color:'#1a5ac7',title:'NEON HIGHWAY',desc:'サイバーハンター',versions:[]},
+  {file:'ironape3d.html',icon:'🦍',color:'#2a8a3a',title:'IRON APE',desc:'ジャングル鉄骨クライム',versions:[]},
+  {file:'okuscroll3d.html',icon:'🏃',color:'#c78a1a',title:'おくスクロール3D',desc:'奥スクロールアクション',versions:[1]},
+  {file:'pacman3d.html',icon:'👻',color:'#2a3dc7',title:'NEON MUNCH 3D',desc:'一人称ネオン迷路イート',versions:[]},
+  {file:'gradius3d.html',icon:'🚀',color:'#0e7a9a',title:'STELLAR LANCE 3D',desc:'一人称コックピット宇宙シューティング',versions:[]},
+  {file:'fzero3d.html',icon:'🏎️',color:'#2a6bff',title:'HYPER GRAV 3D',desc:'一人称コックピット反重力レース',versions:[]},
+  {file:'arkanoid3d.html',icon:'🧱',color:'#7a2ac7',title:'PRISM BREAKER 3D',desc:'一人称3D立体ブロック崩し',versions:[]},
+  {file:'airhockey3d.html',icon:'🏒',color:'#c72a8a',title:'HYPER PUCK 3D',desc:'一人称ネオン・ハイパーエアホッケー',versions:[]},
+  {file:'pinball3d.html',icon:'🕹️',color:'#1a9a8a',title:'HYPER CYBER PINBALL',desc:'一人称3D ハイパー・サイバーピンボール',versions:[]},
+  {file:'dodgeball3d.html',icon:'🤾',color:'#d9480f',title:'HYPER CYBER DODGE',desc:'一人称3D ハイパー・サイバードッジボール',versions:[]},
+  {file:'gunshooter3d.html',icon:'🔫',color:'#8a1a2a',title:'HYPER COVER STRIKE',desc:'一人称3D アーケード・カバーガンシューティング',versions:[]},
+  {file:'supertennis3d.html',icon:'🎾',color:'#6a9a0a',title:'HYPER CYBER SUPER TENNIS',desc:'一人称3D ハイパー・サイバースーパーテニス',versions:[]},
+  {file:'streetfighter3d.html',icon:'🥊',color:'#d4a20a',title:'HYPER STREET BRAWL',desc:'一人称3D ハイパー・ストリート格闘アクション',versions:[]},
+  {file:'sonicadventure3d.html',icon:'💨',color:'#1a6aff',title:'HYPER VELOCITY RUSH',desc:'一人称3D ハイパー・スピードアドベンチャーレース',versions:[]},
+];
+(function(){
+  const grid=document.getElementById('grid');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const vfile=(file,n)=>file.replace(/\.html$/,'_v'+n+'.html');
+  for(const g of GAMES){
+    const vs=[...new Set(g.versions||[])].sort((a,b)=>b-a);
+    const item=document.createElement('div');item.className='item';
+    const inner=`<div class="ico" style="background:${esc(g.color)}">${g.icon}</div><div><div class="t">${esc(g.title)}${vs.length?`<span class="vb">v${vs[0]+1}</span>`:''}</div><div class="d">${esc(g.desc)}</div><div class="f">${esc(g.file)}</div></div>`;
+    if(!vs.length){
+      item.innerHTML=`<a class="card" href="${esc(g.file)}">${inner}</a>`;
+    }else{
+      const links=[`<a class="latest" href="${esc(g.file)}">▶ 最新版（現行・v${vs[0]+1}）<small>${esc(g.file)}</small></a>`]
+        .concat(vs.map(n=>`<a href="${esc(vfile(g.file,n))}">▶ v${n}<small>${esc(vfile(g.file,n))}</small></a>`));
+      item.innerHTML=`<button class="card" type="button" aria-expanded="false">${inner}<span class="arrow">▼</span></button><div class="vers">${links.join('')}</div>`;
+      const btn=item.querySelector('button');
+      btn.addEventListener('click',()=>{const o=item.classList.toggle('open');btn.setAttribute('aria-expanded',o);});
+    }
+    grid.appendChild(item);
+  }
+})();
+</script>
 </body>
 </html>

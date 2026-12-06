@@ -43,6 +43,9 @@ body.touch #mapWrap{transform:scale(.62);transform-origin:top right}
 .tcb.on{background:rgba(255,255,255,.45);transform:scale(.93)}
 .tcb.sm{font-size:12px}
 #tcLook{position:absolute;right:calc(14px + env(safe-area-inset-right));top:46%;color:#fff;font:700 11px sans-serif;opacity:.55;text-shadow:1px 1px 0 #000;pointer-events:none;letter-spacing:.1em}
+#tbFire{display:none;background:rgba(255,120,40,.35);border-color:rgba(255,210,120,.9)}
+body.firepow #tbFire{display:grid}
+#tbFire.on{background:rgba(255,150,60,.7)}
 .touchonly{display:none!important}
 body.touch .ov .tip{font-size:12px;line-height:1.5}
 body.touch .touchonly{display:block!important}
@@ -73,6 +76,7 @@ body.touch #hud{gap:12px;font-size:15px;left:calc(10px + env(safe-area-inset-lef
 <div id="tc">
   <div id="tcStick"><div id="tcKnob"></div></div>
   <div class="tcb" id="tbJump" data-k="jump" style="right:calc(20px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));width:104px;height:104px;font-size:19px">JUMP</div>
+  <div class="tcb" id="tbFire" data-k="fire" style="right:calc(34px + env(safe-area-inset-right));bottom:calc(142px + env(safe-area-inset-bottom));width:78px;height:78px;font-size:15px">FIRE</div>
   <div class="tcb sm" id="tbView" data-k="view" style="right:calc(140px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:58px;height:58px;">視点<br>戻す</div>
   <div id="tcLook">↕ 右側ドラッグで視点</div>
 </div>
@@ -89,9 +93,11 @@ body.touch #hud{gap:12px;font-size:15px;left:calc(10px + env(safe-area-inset-lef
     <div><kbd>Shift</kbd></div><div>ダッシュ</div>
     <div><kbd>マウス上下</kbd> <kbd>R</kbd><kbd>F</kbd></div><div>見上げる / 見下ろす（PageUp/PageDownも可）</div>
     <div><kbd>V</kbd></div><div>視点リセット</div>
+    <div><kbd>E</kbd><kbd>J</kbd> <kbd>左クリック</kbd></div><div>ファイアボール（フラワー取得時・視点ON中はクリック）</div>
   </div>
   <p class="tip">★ブロックは下から叩く／ドングリンは上から踏む／穴に注意！ ゴールの旗を目指そう</p>
-<p class="tip touchonly">📱 画面左側をドラッグ：移動（大きく倒すとダッシュ）／ JUMP：ジャンプ（長押しで高く）<br>画面右側をドラッグ：見上げる・見下ろす ／ 視点戻す：視点リセット</p>
+  <p class="tip">🐢カラコロは踏むと甲羅にこもる → 触れて蹴り飛ばすと敵をなぎ倒す！ ／ 🔥でかい時に★ブロックを叩くとフラワー出現</p>
+<p class="tip touchonly">📱 画面左側をドラッグ：移動（大きく倒すとダッシュ）／ JUMP：ジャンプ（長押しで高く）／ FIRE：ファイアボール<br>画面右側をドラッグ：見上げる・見下ろす ／ 視点戻す：視点リセット</p>
   <p class="tip rot">🔄 スマホは横向きがおすすめです</p>
   <button id="btnStart">スタート</button>
 </div>
@@ -110,7 +116,7 @@ body.touch #hud{gap:12px;font-size:15px;left:calc(10px + env(safe-area-inset-lef
 window.__bootGame=()=>{
 'use strict';
 // ================= 基本設定 =================
-const GRAV=40, JUMP_V=20, ENEMY_SPEED=1.6;
+const GRAV=40, JUMP_V=20, ENEMY_SPEED=1.6, SHELL_SPEED=11, SHELL_WAKE=7, FIRE_SPEED=15;
 const LEVEL_LEN=226, POLE_C=204, POLE_Z=-(POLE_C+0.5), CASTLE_FRONT=209, CHECK_C=99;
 const FLAG_TOP=11.4, FLAG_BOTTOM=1.6;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -209,7 +215,7 @@ const STAIRS=[];
 for(let i=0;i<8;i++)STAIRS.push([186+i,i+1]); STAIRS.push([194,8]);
 // [列, 高さ, レーン(-1,0,1), 種類]  Q=コイン  M=ベリー  B=レンガ  C=連続コイン
 const BLOCKS=[
- [16,3,0,'Q'],
+ [16,3,0,'Q'],[18,3,-1,'M'],
  [21,3,-1,'B'],[21,3,0,'M'],[21,3,1,'B'],
  [23,7,0,'Q'],
  [25,3,-1,'Q'],[25,3,0,'B'],[25,3,1,'Q'],
@@ -220,8 +226,8 @@ const BLOCKS=[
  [122,3,0,'B'],[124,7,0,'B'],[125,7,0,'Q'],[126,7,0,'B'],[127,7,0,'B'],[125,3,0,'B'],[126,3,0,'B'],
  [176,3,0,'B'],[177,3,-1,'B'],[178,3,0,'Q'],[179,3,1,'B'],
 ];
-// [列, レーン, 足元の高さ]
-const ENEMIES=[[28,0],[38,-1],[47,1],[49,0],[60,0],[82,0,8],[85,0,8],[104,-1],[107,1],[114,0],[116,1],[118,-1],[120,0],[130,1],[132,0],[171,0],[173,-1]];
+// [列, レーン, 足元の高さ, 種類]  種類省略=ドングリン  K=カラコロ（甲羅の敵）
+const ENEMIES=[[28,0],[36,1,0,'K'],[38,-1],[47,1],[49,0],[58,-1,0,'K'],[60,0],[82,0,8],[85,0,8],[102,0,0,'K'],[104,-1],[107,1],[114,0],[116,1],[118,-1,0,'K'],[120,0],[130,1],[132,0],[169,1,0,'K'],[171,0],[173,-1]];
 // [列, 高さ(中心), レーン]
 const COINS=[[10,1,-1],[11,1,0],[12,1,1],[67,5,0],[68,5,0],[140,6,-1],[140,6,0],[141,6,0],[141,6,1],[155,6,0],[156,6,0],[196,9,0],[198,9.5,0],[200,9,0]];
 
@@ -364,6 +370,51 @@ function makeBerry(){
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
   return g;
 }
+// カラコロ（オリジナルの甲羅の敵）：紫の甲羅＋水色の頭＋金のツノ
+const KM={shell:L({color:0x6a3fc7}),stud:L({color:0xc9a8ff,emissive:0x2a1050}),rim:L({color:0xffe9b0}),skin:L({color:0x7fd3ff}),horn:L({color:0xffc531,emissive:0x553300}),foot:L({color:0x2a6fa8})};
+const domeGeo=new THREE.SphereGeometry(0.46,18,9,0,Math.PI*2,0,Math.PI/2);
+const rimGeo=new THREE.CylinderGeometry(0.48,0.42,0.14,18);
+const hornGeo=new THREE.ConeGeometry(0.07,0.2,8);
+const kFootGeo=new THREE.BoxGeometry(0.17,0.12,0.24);
+function makeShellMesh(){
+  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
+  const shell=new THREE.Group();shell.position.y=0.22;inner.add(shell);
+  const dome=new THREE.Mesh(domeGeo,KM.shell);dome.scale.y=0.9;dome.position.y=0.06;
+  const rim=new THREE.Mesh(rimGeo,KM.rim);
+  shell.add(dome,rim);
+  for(let k=0;k<6;k++){const a=k/6*Math.PI*2;const s=new THREE.Mesh(sphereGeo,KM.stud);s.scale.set(0.09,0.06,0.09);s.position.set(Math.cos(a)*0.3,0.34,Math.sin(a)*0.3);shell.add(s);}
+  const top=new THREE.Mesh(sphereGeo,KM.stud);top.scale.set(0.11,0.07,0.11);top.position.y=0.47;shell.add(top);
+  const head=new THREE.Group();head.position.set(0,0.62,0.36);inner.add(head);
+  const hd=new THREE.Mesh(sphereGeo,KM.skin);hd.scale.set(0.21,0.2,0.2);head.add(hd);
+  const horn=new THREE.Mesh(hornGeo,KM.horn);horn.position.y=0.24;head.add(horn);
+  for(const s of [-1,1]){
+    const ew=new THREE.Mesh(sphereGeo,EM.white);ew.scale.set(0.075,0.09,0.06);ew.position.set(s*0.085,0.04,0.16);
+    const p=new THREE.Mesh(sphereGeo,EM.black);p.scale.setScalar(0.04);p.position.set(s*0.08,0.035,0.215);
+    head.add(ew,p);
+  }
+  const feet=[];
+  for(const s of [-1,1]){const f=new THREE.Mesh(kFootGeo,KM.foot);f.position.set(s*0.2,0.06,0.05);feet.push(f);inner.add(f);}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+  g.userData={kind:'K',feet,inner,head,shell};
+  return g;
+}
+// ほのおフラワー
+const petalMat=L({color:0xff5a1f,emissive:0x5a1400}),fcMat=L({color:0xffe14a,emissive:0x665000}),stemMat=L({color:0x2f9e44});
+function makeFlower(){
+  const g=new THREE.Group();
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,0.4,6),stemMat);st.position.y=0.2;g.add(st);
+  for(const s of [-1,1]){const lf=new THREE.Mesh(sphereGeo,stemMat);lf.scale.set(0.16,0.05,0.08);lf.position.set(s*0.13,0.16,0);lf.rotation.z=s*0.4;g.add(lf);}
+  const fh=new THREE.Group();fh.position.y=0.52;g.add(fh);
+  for(let k=0;k<8;k++){const a=k/8*Math.PI*2;const p=new THREE.Mesh(sphereGeo,petalMat);p.scale.set(0.1,0.1,0.06);p.position.set(Math.cos(a)*0.16,Math.sin(a)*0.16,0);fh.add(p);}
+  const c=new THREE.Mesh(sphereGeo,fcMat);c.scale.set(0.12,0.12,0.08);c.position.z=0.02;fh.add(c);
+  for(const s of [-1,1]){const e=new THREE.Mesh(sphereGeo,EM.black);e.scale.set(0.02,0.04,0.02);e.position.set(s*0.04,0.01,0.1);fh.add(e);}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+  g.userData.head=fh;
+  return g;
+}
+// ファイアボール
+const fireGeo=new THREE.SphereGeometry(0.17,10,8);
+const fireMat=new THREE.MeshBasicMaterial({color:0xff6a1a}),fireCoreMat=new THREE.MeshBasicMaterial({color:0xfff07a});
 const blob=new THREE.Mesh(new THREE.CircleGeometry(0.32,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.35,depthWrite:false}));
 blob.rotation.x=-Math.PI/2;scene.add(blob);
 
@@ -399,21 +450,25 @@ const sfx={
   flag(){tone(1400,200,0.9,'square',0.2);},
   fanfare(){seq([523,659,784,1046,0,880,1046,1318],0.12,'square',0.3);seq([262,330,392,523,0,440,523,659],0.12,'triangle',0.35);},
   tick(){tone(1760,0,0.025,'square',0.12);},
-  life(){seq([660,880,1100,1320],0.08,'square',0.3);}
+  life(){seq([660,880,1100,1320],0.08,'square',0.3);},
+  fire(){tone(1300,260,0.1,'square',0.2);noise(0.06,0.15,3200);},
+  fizz(){noise(0.14,0.25,1600);},
+  shell(){tone(520,260,0.09,'square',0.35);},
+  thud(){tone(220,110,0.08,'triangle',0.5);}
 };
 
 // ================= ゲーム状態 =================
-const P={x:0,y:0,z:-3.5,vx:0,vy:0,vz:0,hw:0.3,h:0.9,big:false,onGround:false,coyote:0,invul:0,combo:0,bobT:0};
+const P={x:0,y:0,z:-3.5,vx:0,vy:0,vz:0,hw:0.3,h:0.9,big:false,fire:false,onGround:false,coyote:0,invul:0,combo:0,bobT:0};
 let state='title', score=0, coinCount=0, lives=3, time=300, checkpoint=false;
 let pitch=0.08, yaw=0, roll=0, T=0, jumpBuffer=0;
 let dieT=0, goalPhase='', goalT=0, tallyTime=0, tickAcc=0;
 const dyn=new THREE.Group();scene.add(dyn);
-let blocks=[], enemies=[], items=[], coins=[], parts=[], pops=[];
+let blocks=[], enemies=[], items=[], coins=[], parts=[], pops=[], fireballs=[], fireCd=0;
 
 function resetLevel(){
   while(dyn.children.length)dyn.remove(dyn.children[0]);
   grid=new Map(staticGrid);
-  blocks=[];enemies=[];items=[];coins=[];parts=[];
+  blocks=[];enemies=[];items=[];coins=[];parts=[];fireballs=[];fireCd=0;
   pops.forEach(p=>p.el.remove());pops=[];
   for(const [c,j,i,type] of BLOCKS){
     const m=new THREE.Mesh(boxGeo,type==='Q'||type==='M'?matQ:matBrick);
@@ -421,9 +476,10 @@ function resetLevel(){
     const t={type,solid:true,i,j,c,mesh:m,bounceT:0,count:type==='C'?6:0};
     grid.set(K(i,j,c),t);blocks.push(t);
   }
-  for(const [c,i,y] of ENEMIES){
-    const m=makeEnemyMesh();dyn.add(m);
-    const e={x:i,y:(y||0)+EPS,z:-(c+0.5),vx:0,vy:0,vz:0,hw:0.4,h:0.8,dir:1,active:false,dead:false,removed:false,deadT:0,deadMode:'',walkT:Math.random()*5,mesh:m};
+  for(const [c,i,y,kind] of ENEMIES){
+    const isK=kind==='K';
+    const m=isK?makeShellMesh():makeEnemyMesh();dyn.add(m);
+    const e={kind:isK?'K':'W',mode:'walk',shellT:0,kickGrace:0,kills:0,x:i,y:(y||0)+EPS,z:-(c+0.5),vx:0,vy:0,vz:0,hw:0.4,h:isK?1.0:0.8,dir:1,active:false,dead:false,removed:false,deadT:0,deadMode:'',walkT:Math.random()*5,mesh:m};
     enemies.push(e);syncEnemy(e);
   }
   for(const [c,y,i] of COINS){
@@ -434,7 +490,7 @@ function resetLevel(){
   time=300;
 }
 function spawnPlayer(){
-  Object.assign(P,{x:0,y:EPS,z:checkpoint?-(CHECK_C+0.5):-3.5,vx:0,vy:0,vz:0,h:0.9,big:false,onGround:true,coyote:0,invul:0,combo:0});
+  Object.assign(P,{x:0,y:EPS,z:checkpoint?-(CHECK_C+0.5):-3.5,vx:0,vy:0,vz:0,h:0.9,big:false,fire:false,onGround:true,coyote:0,invul:0,combo:0});
   pitch=0.08;yaw=0;roll=0;jumpBuffer=0;
 }
 function newGame(){
@@ -455,7 +511,8 @@ function hud(){
   hCoin.textContent='×'+String(coinCount).padStart(2,'0');
   hLife.textContent='♥×'+lives;
   const tl=Math.ceil(time);hTime.textContent=tl;hTime.classList.toggle('warn',tl<=100);
-  hPow.textContent=P.big?'でか★':'ちび';
+  hPow.textContent=P.fire?'ファイア🔥':P.big?'でか★':'ちび';
+  document.body.classList.toggle('firepow',P.fire&&state==='play');
 }
 const tmpV=new THREE.Vector3();
 function addScore(n,pos){score+=n;if(pos){const el=document.createElement('div');el.className='pop';el.textContent=n;popsEl.appendChild(el);pops.push({el,pos:pos.clone(),t:0});}}
@@ -471,10 +528,10 @@ function updatePops(dt){
 
 // ================= 入力 =================
 const keys={};
-const KEYMAP={KeyW:'fwd',ArrowUp:'fwd',KeyS:'back',ArrowDown:'back',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'jump',ShiftLeft:'run',ShiftRight:'run',KeyR:'lookUp',PageUp:'lookUp',KeyF:'lookDown',PageDown:'lookDown'};
+const KEYMAP={KeyW:'fwd',ArrowUp:'fwd',KeyS:'back',ArrowDown:'back',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'jump',ShiftLeft:'run',ShiftRight:'run',KeyR:'lookUp',PageUp:'lookUp',KeyF:'lookDown',PageDown:'lookDown',KeyE:'fire',KeyJ:'fire',KeyX:'fire'};
 addEventListener('keydown',e=>{
   const k=KEYMAP[e.code];
-  if(k){e.preventDefault();if(k==='jump'&&!e.repeat)jumpBuffer=0.13;keys[k]=true;}
+  if(k){e.preventDefault();if(k==='jump'&&!e.repeat)jumpBuffer=0.13;if(k==='fire'&&!e.repeat)shootFire();keys[k]=true;}
   if(e.code==='KeyV'){pitch=0.08;yaw=0;}
   if(e.code==='Enter'){if(state==='title')$('btnStart').click();else if(state==='over')$('btnRetry').click();else if(state==='clear')$('btnAgain').click();}
 });
@@ -483,7 +540,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 function tryLock(){try{if(document.pointerLockElement!==canvas&&canvas.requestPointerLock){const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
 // ポインタロックが使えない環境用：ドラッグで視点操作
 let dragging=false;
-canvas.addEventListener('mousedown',()=>{dragging=true;});
+canvas.addEventListener('mousedown',e=>{dragging=true;if(e.button===0&&document.pointerLockElement===canvas)shootFire();});
 addEventListener('mouseup',()=>{dragging=false;});
 canvas.addEventListener('click',()=>{initAudio();if(state==='play')tryLock();});
 document.addEventListener('pointerlockchange',()=>{hintEl.style.display=document.pointerLockElement===canvas?'none':'block';});
@@ -506,6 +563,7 @@ function tcStickSet(nx,ny){const th=0.34;keys.left=nx<-th;keys.right=nx>th;keys.
 function tcBtn(k,on){
   if(k==='jump'){if(on)jumpBuffer=0.13;keys.jump=on;}
   else if(k==='view'&&on){pitch=0.08;yaw=0;}
+  else if(k==='fire'&&on)shootFire();
 }
 function tcLookBy(dx,dy){if(state!=='play')return;pitch=clamp(pitch-dy*0.0055,-1.25,1.25);yaw=clamp(yaw-dx*0.0025,-0.22,0.22);}
 function tcStickHome(){stickEl.style.left=stickEl.style.top='';knobEl.style.transform='';stickEl.classList.remove('on');}
@@ -567,9 +625,11 @@ function coinPop(i,j,c){
   const m=new THREE.Mesh(coinGeo,matCoin);m.position.set(i,j+1.2,-(c+0.5));dyn.add(m);
   parts.push({mesh:m,vx:0,vy:11,vz:0,life:0.5,spin:true,g:32});
 }
+// ちびの時はベリー、でかい時はほのおフラワーが出る
 function spawnBerry(i,j,c){
-  const m=makeBerry();dyn.add(m);
-  items.push({x:i,y:j+0.15,z:-(c+0.5),vx:0,vy:0,vz:0,hw:0.3,h:0.6,dir:-1,emerge:0.7,baseY:j+1+EPS,mesh:m,removed:false});
+  const flower=P.big;
+  const m=flower?makeFlower():makeBerry();dyn.add(m);
+  items.push({kind:flower?'flower':'berry',x:i,y:j+0.15,z:-(c+0.5),vx:0,vy:0,vz:0,hw:0.3,h:flower?0.7:0.6,dir:-1,emerge:0.7,baseY:j+1+EPS,mesh:m,removed:false});
 }
 function breakBrick(t){
   grid.delete(K(t.i,t.j,t.c));dyn.remove(t.mesh);t.removed=true;
@@ -619,35 +679,77 @@ function syncEnemy(e){
   const m=e.mesh;m.position.set(e.x,e.y,e.z);
   if(e.dead)return;
   m.rotation.y=e.dir>0?0:Math.PI;
+  if(e.kind==='K'){
+    const u=m.userData,inShell=e.mode!=='walk';
+    u.head.visible=!inShell;u.feet.forEach(f=>f.visible=!inShell);
+    u.shell.position.y=inShell?0.07:0.22;
+    u.shell.rotation.y=e.mode==='slide'?e.walkT*22:0;
+    // 起き上がり直前はブルブル震えて頭をのぞかせる
+    const wake=e.mode==='shell'&&e.shellT>SHELL_WAKE-2;
+    u.shell.rotation.z=wake?Math.sin(T*45)*0.12:0;
+    if(wake){u.head.visible=Math.floor(T*6)%2===0;u.head.position.y=0.38;}else u.head.position.y=0.62;
+    if(!inShell){const s=Math.sin(e.walkT*9)*0.09;u.feet[0].position.z=0.05+s;u.feet[1].position.z=0.05-s;u.inner.position.y=Math.abs(Math.sin(e.walkT*9))*0.03;}
+    else u.inner.position.y=0;
+    return;
+  }
   const f=m.userData.feet,s=Math.sin(e.walkT*11)*0.08;
   f[0].position.z=0.02+s;f[1].position.z=0.02-s;
   m.userData.inner.position.y=Math.abs(Math.sin(e.walkT*11))*0.03;
 }
 function removeEnemy(e){e.removed=true;dyn.remove(e.mesh);}
-function killEnemy(e){
+function killEnemy(e,pts=100){
   e.dead=true;e.deadMode='flip';e.deadT=1.6;e.vy=7;e.mesh.rotation.x=Math.PI;e.mesh.position.y+=0.8;
-  sfx.kick();addScore(100,new THREE.Vector3(e.x,e.y+1.2,e.z));
+  if(e.kind==='K'){const u=e.mesh.userData;u.head.visible=true;u.feet.forEach(f=>f.visible=true);u.shell.rotation.set(0,0,0);u.shell.position.y=0.22;}
+  sfx.kick();addScore(pts,new THREE.Vector3(e.x,e.y+1.2,e.z));
 }
 const COMBO=[100,200,400,800,1000,2000,4000,8000];
+const SHELL_COMBO=[500,800,1000,2000,4000,8000];
+function stompBounce(){P.vy=keys.jump?17:11;P.onGround=false;P.coyote=0;}
+function stompScore(e){addScore(COMBO[Math.min(P.combo,COMBO.length-1)],new THREE.Vector3(e.x,e.y+1.2,e.z));P.combo++;}
 function stomp(e){
   e.dead=true;e.deadMode='squash';e.deadT=0.6;e.mesh.scale.set(1.15,0.25,1.15);
-  P.vy=keys.jump?17:11;P.onGround=false;P.coyote=0;
-  addScore(COMBO[Math.min(P.combo,COMBO.length-1)],new THREE.Vector3(e.x,e.y+1.2,e.z));P.combo++;
+  stompBounce();stompScore(e);
   sfx.stomp();
+}
+// カラコロ：歩き→（踏む）→甲羅→（蹴る）→すべる→（踏む）→甲羅
+function toShell(e){e.mode='shell';e.shellT=0;e.h=0.6;e.vz=0;e.kills=0;}
+function kickShell(e){
+  e.mode='slide';e.h=0.6;e.dir=P.z>e.z?-1:1;e.kickGrace=0.3;e.kills=0;
+  e.z+=e.dir*0.15;
+  sfx.kick();addScore(400,new THREE.Vector3(e.x,e.y+1,e.z));
+}
+function shellKill(s,v){
+  killEnemy(v,SHELL_COMBO[Math.min(s.kills,SHELL_COMBO.length-1)]);s.kills++;
+  if(s.kills>=7&&s.kills%7===0){lives++;sfx.life();showMsg('1UP!',1.2);}
 }
 function updateEnemies(dt){
   const pc=-P.z;
   for(const e of enemies){
     if(e.removed)continue;
-    if(!e.active){if(-e.z-pc<26)e.active=true;else continue;}
+    if(!e.active){
+      // プレイヤーが近づくか、すべる甲羅が近づいたら動き出す
+      if(-e.z-pc<26||enemies.some(s=>s.mode==='slide'&&!s.dead&&!s.removed&&Math.abs(s.z-e.z)<4))e.active=true;else continue;
+    }
     if(e.dead){
       e.deadT-=dt;
       if(e.deadMode==='flip'){e.vy-=GRAV*0.7*dt;e.y+=e.vy*dt;e.mesh.position.set(e.x,e.y+0.8,e.z);}
       if(e.deadT<=0)removeEnemy(e);
       continue;
     }
+    if(e.kind==='K'){
+      if(e.kickGrace>0)e.kickGrace-=dt;
+      if(e.mode==='shell'){
+        e.shellT+=dt;
+        if(e.shellT>=SHELL_WAKE){e.mode='walk';e.h=1.0;e.dir=P.z>e.z?1:-1;}
+      }
+    }
+    const spd=e.mode==='walk'?ENEMY_SPEED:e.mode==='slide'?SHELL_SPEED:0;
     const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
-    for(let k=0;k<n;k++){e.vy=Math.max(-28,e.vy-GRAV*h);e.vz=e.dir*ENEMY_SPEED;const r=moveBody(e,h);if(r.wz)e.dir*=-1;}
+    for(let k=0;k<n;k++){
+      e.vy=Math.max(-28,e.vy-GRAV*h);e.vz=e.dir*spd;
+      const r=moveBody(e,h);
+      if(r.wz){e.dir*=-1;if(e.mode==='slide'&&-e.z-pc<30)sfx.thud();}
+    }
     if(e.y<-10){removeEnemy(e);continue;}
     e.walkT+=dt;syncEnemy(e);
   }
@@ -656,7 +758,12 @@ function updateEnemies(dt){
     for(let b=a+1;b<enemies.length;b++){
       const B=enemies[b];if(!B.active||B.dead||B.removed)continue;
       if(Math.abs(A.x-B.x)<0.8&&Math.abs(A.z-B.z)<0.8&&Math.abs(A.y-B.y)<0.6){
-        if(A.z<B.z){A.dir=-1;B.dir=1;}else{A.dir=1;B.dir=-1;}
+        const aS=A.mode==='slide',bS=B.mode==='slide';
+        if(aS&&bS){killEnemy(A,500);killEnemy(B,500);}
+        else if(aS)shellKill(A,B);
+        else if(bS)shellKill(B,A);
+        else if(A.z<B.z){A.dir=-1;B.dir=1;}else{A.dir=1;B.dir=-1;}
+        if(A.dead)break;
       }
     }
   }
@@ -664,14 +771,74 @@ function updateEnemies(dt){
   for(const e of enemies){
     if(!e.active||e.dead||e.removed)continue;
     if(Math.abs(P.x-e.x)<P.hw+e.hw&&Math.abs(P.z-e.z)<P.hw+e.hw&&P.y<e.y+e.h&&P.y+P.h>e.y){
-      if(P.vy<0&&P.y>e.y+e.h*0.35)stomp(e);
+      const fromAbove=P.vy<0&&P.y>e.y+e.h*0.35;
+      if(e.kind==='K'){
+        if(e.mode==='walk'){
+          if(fromAbove){toShell(e);stompBounce();stompScore(e);sfx.stomp();}
+          else if(P.invul<=0){hurt();if(state!=='play')return;}
+        }else if(e.mode==='shell'){
+          kickShell(e);if(fromAbove)stompBounce();
+        }else{ // slide
+          if(fromAbove){toShell(e);stompBounce();stompScore(e);sfx.shell();}
+          else if(e.kickGrace<=0&&P.invul<=0){hurt();if(state!=='play')return;}
+        }
+        continue;
+      }
+      if(fromAbove)stomp(e);
       else if(P.invul<=0){hurt();if(state!=='play')return;}
     }
   }
 }
 function hurt(){
-  if(P.big){P.big=false;P.h=0.9;P.invul=2;sfx.hurt();flashEl.style.background='#ff3040';flashEl.style.opacity=0.35;}
+  if(P.fire){P.fire=false;P.invul=2;sfx.hurt();flashEl.style.background='#ff3040';flashEl.style.opacity=0.35;showMsg('ファイア消失…',1);}
+  else if(P.big){P.big=false;P.h=0.9;P.invul=2;sfx.hurt();flashEl.style.background='#ff3040';flashEl.style.opacity=0.35;}
   else die();
+}
+
+// ================= ファイアボール =================
+function shootFire(){
+  if(!P.fire||state!=='play'||fireCd>0||fireballs.length>=2)return;
+  fireCd=0.2;
+  const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+  const m=new THREE.Group();
+  const outer=new THREE.Mesh(fireGeo,fireMat),core=new THREE.Mesh(fireGeo,fireCoreMat);core.scale.setScalar(0.6);
+  m.add(outer,core);dyn.add(m);
+  const f={x:P.x+fx*0.3,y:P.y+P.h*0.5,z:P.z+fz*0.45,vx:fx*FIRE_SPEED,vy:-3,vz:fz*FIRE_SPEED+Math.min(0,P.vz)*0.5,hw:0.15,h:0.3,life:2.4,mesh:m};
+  fireballs.push(f);
+  if(bodyOverlaps(f.x,f.y,f.z,f.hw,f.h))popFire(f);
+  else{m.position.set(f.x,f.y+0.15,f.z);}
+  sfx.fire();
+}
+function popFire(f){
+  if(f.dead)return;f.dead=true;dyn.remove(f.mesh);
+  for(let k=0;k<5;k++){
+    const m=new THREE.Mesh(partGeo,fireMat);m.scale.setScalar(0.5);m.position.set(f.x,f.y+0.15,f.z);dyn.add(m);
+    parts.push({mesh:m,vx:(Math.random()-0.5)*5,vy:2+Math.random()*4,vz:(Math.random()-0.5)*5,life:0.35,rot:true,g:12});
+  }
+}
+function updateFireballs(dt){
+  fireCd=Math.max(0,fireCd-dt);
+  for(const f of fireballs){
+    if(f.dead)continue;
+    f.life-=dt;
+    const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
+    for(let k=0;k<n&&!f.dead;k++){
+      f.vy=Math.max(-20,f.vy-GRAV*1.1*h);
+      const r=moveBody(f,h);
+      if(r.wz){popFire(f);sfx.fizz();break;}
+      if(r.ground)f.vy=8.5;
+    }
+    if(f.dead)continue;
+    if(f.life<=0||f.y<-8||Math.abs(f.z-P.z)>40){popFire(f);continue;}
+    f.mesh.position.set(f.x,f.y+0.15,f.z);f.mesh.rotation.x+=dt*18;f.mesh.rotation.y+=dt*11;
+    for(const e of enemies){
+      if(!e.active||e.dead||e.removed)continue;
+      if(Math.abs(f.x-e.x)<f.hw+e.hw&&Math.abs(f.z-e.z)<f.hw+e.hw&&f.y<e.y+e.h&&f.y+f.h>e.y){
+        killEnemy(e,e.kind==='K'?200:100);popFire(f);break;
+      }
+    }
+  }
+  fireballs=fireballs.filter(f=>!f.dead);
 }
 
 // ================= アイテム・コイン =================
@@ -680,15 +847,20 @@ function updateItems(dt){
     if(it.removed)continue;
     if(it.emerge>0){
       it.emerge=Math.max(0,it.emerge-dt);it.y=it.baseY-0.85*(it.emerge/0.7);
-    }else{
+    }else if(it.kind!=='flower'){
       const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
       for(let k=0;k<n;k++){it.vy=Math.max(-28,it.vy-GRAV*h);it.vz=it.dir*2.6;const r=moveBody(it,h);if(r.wz)it.dir*=-1;}
       if(it.y<-10){it.removed=true;dyn.remove(it.mesh);continue;}
     }
-    it.mesh.position.set(it.x,it.y,it.z);it.mesh.rotation.y+=dt*2;
+    it.mesh.position.set(it.x,it.y,it.z);
+    if(it.kind==='flower'){const s=1+Math.sin(T*8)*0.08;it.mesh.userData.head.scale.set(s,s,1);petalMat.emissiveIntensity=0.6+0.5*Math.sin(T*10);}
+    else it.mesh.rotation.y+=dt*2;
     if(state==='play'&&Math.abs(P.x-it.x)<P.hw+it.hw&&Math.abs(P.z-it.z)<P.hw+it.hw&&P.y<it.y+it.h&&P.y+P.h>it.y){
       it.removed=true;dyn.remove(it.mesh);
-      if(!P.big){P.big=true;showMsg('パワーアップ！',1);}
+      if(it.kind==='flower'){
+        if(!P.fire)showMsg('ファイアパワー！ 🔥',1.4);
+        P.big=true;P.fire=true;
+      }else if(!P.big){P.big=true;showMsg('パワーアップ！',1);}
       sfx.power();addScore(1000,new THREE.Vector3(it.x,it.y+1,it.z));
     }
   }
@@ -740,7 +912,7 @@ function look(dt){
 }
 function die(){
   if(state!=='play')return;
-  state='dying';dieT=0;P.vy=P.y<-1?0:8;P.big=false;
+  state='dying';dieT=0;P.vy=P.y<-1?0:8;P.big=false;P.fire=false;
   sfx.die();showMsg('MISS!',2.6);
   flashEl.style.background='#ff3040';
 }
@@ -820,8 +992,13 @@ function drawMinimap(){
   for(const e of enemies){
     if(e.removed||(e.dead&&e.deadMode==='squash'))continue;
     const ec=-e.z;if(ec<start||ec>start+MCOLS)continue;
-    mg.fillStyle='#5a2d0c';mg.fillRect(sx(ec)-2.5,sy(e.y+0.8),5,4);
-    mg.fillStyle='#ff3030';mg.fillRect(sx(ec)-1.5,sy(e.y+0.8)+1,3,2);
+    if(e.kind==='K'){
+      mg.fillStyle='#6a3fc7';mg.fillRect(sx(ec)-2.5,sy(e.y+e.h),5,Math.max(3,e.h*MC));
+      mg.fillStyle='#7fd3ff';mg.fillRect(sx(ec)-1.5,sy(e.y+e.h)+1,3,2);
+    }else{
+      mg.fillStyle='#5a2d0c';mg.fillRect(sx(ec)-2.5,sy(e.y+0.8),5,4);
+      mg.fillStyle='#ff3030';mg.fillRect(sx(ec)-1.5,sy(e.y+0.8)+1,3,2);
+    }
   }
   // プレイヤー
   if(!(P.invul>0&&Math.floor(T*12)%2)){
@@ -859,7 +1036,7 @@ function update(dt){
   if(state==='play'){
     look(dt);updatePlayer(dt);
     if(state==='play'){
-      updateEnemies(dt);updateItems(dt);
+      updateEnemies(dt);updateItems(dt);updateFireballs(dt);
       time-=dt;if(time<=0){time=0;die();}
     }
     if(P.invul>0&&state==='play')flashEl.style.opacity=Math.max(0,parseFloat(flashEl.style.opacity||0)-dt*0.6);
