@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1030"/>
+      <stop offset="1" stop-color="#2a1640"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd23a"/>
+      <stop offset="1" stop-color="#ff5a1a"/>
+    </linearGradient>
+    <clipPath id="cl"><circle cx="100" cy="100" r="92"/></clipPath>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="#05060c" stroke="#ff7a1a" stroke-width="6"/>
+  <g clip-path="url(#cl)">
+    <rect width="200" height="200" fill="url(#sky)"/>
+    <circle cx="146" cy="52" r="15" fill="#fff4c8"/>
+    <circle cx="140" cy="48" r="15" fill="#0d1232" opacity=".35"/>
+    <path d="M0 120 L38 70 L62 96 L96 46 L128 92 L156 64 L200 112 L200 200 L0 200Z" fill="#141a2e"/>
+    <path d="M0 150 L30 118 L70 140 L110 104 L150 136 L200 120 L200 200 L0 200Z" fill="#0b0e1a"/>
+    <path d="M18 190 C60 182 40 150 90 146 C140 142 120 118 168 112 C176 111 182 108 186 104" fill="none" stroke="url(#road)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M18 190 C60 182 40 150 90 146 C140 142 120 118 168 112" fill="none" stroke="#05060c" stroke-width="1.6" stroke-dasharray="5 6"/>
+    <g transform="translate(92 128) rotate(-14)">
+      <path d="M-24 6 L-20 -2 L-8 -6 L6 -6 L16 -1 L26 1 L27 7 L-24 8Z" fill="#f2f4f8"/>
+      <path d="M-8 -6 L-4 -12 L6 -12 L12 -6Z" fill="#1a2030"/>
+      <rect x="-27" y="-4" width="7" height="2" fill="#141820"/>
+      <circle cx="-14" cy="8" r="4" fill="#111"/><circle cx="16" cy="8" r="4" fill="#111"/>
+      <rect x="-25" y="1" width="3" height="2" fill="#ff2a2a"/>
+    </g>
+    <g fill="#e8ecf4" opacity=".55">
+      <circle cx="50" cy="136" r="7"/><circle cx="40" cy="142" r="9"/><circle cx="30" cy="136" r="6"/>
+    </g>
+  </g>
+  <text x="100" y="186" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-style="italic" font-size="22" fill="#fff" stroke="#05060c" stroke-width="1">TOUGE</text>
+</svg>
